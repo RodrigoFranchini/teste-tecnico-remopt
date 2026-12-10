@@ -26,10 +26,9 @@ export function QuantitySelector({
   label,
   height = 36,
 }: QuantitySelectorProps) {
-  const cell = height - 2;
   const stepButton = {
-    width: cell,
-    height: cell,
+    width: 28,
+    height: height - 2,
     fontSize: 18,
     fontWeight: 600,
     color: tokens.color.ink,
@@ -65,7 +64,7 @@ export function QuantitySelector({
         aria-live="polite"
         aria-label={`Quantidade de ${label}`}
         sx={{
-          minWidth: 24,
+          minWidth: 20,
           textAlign: "center",
           fontWeight: 600,
           fontSize: 14,
