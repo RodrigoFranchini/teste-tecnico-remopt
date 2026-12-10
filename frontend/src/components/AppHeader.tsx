@@ -93,15 +93,14 @@ export function AppHeader() {
             aria-expanded={cartOpen}
             aria-label={`Abrir carrinho: ${cartCount} ${cartCount === 1 ? "item" : "itens"}`}
             sx={{
-              ...navLinkSx,
+              // Reset the native button first, then apply the same look as the nav links.
+              font: "inherit",
               p: 0,
               bgcolor: "transparent",
               borderLeft: "none",
               borderRight: "none",
-              font: "inherit",
-              fontSize: 14,
-              fontWeight: 600,
               cursor: "pointer",
+              ...navLinkSx,
             }}
           >
             Carrinho
