@@ -79,6 +79,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/**
+ * Turns a photo path returned by the API (relative to its base, e.g.
+ * `/images/products/arroz.jpg`) into an absolute URL. Returns null when there
+ * is no photo.
+ */
+export function resolveImageUrl(path: string | null | undefined): string | null {
+  if (!path) {
+    return null;
+  }
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
 export function getErrorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : UNKNOWN_ERROR_MESSAGE;
 }

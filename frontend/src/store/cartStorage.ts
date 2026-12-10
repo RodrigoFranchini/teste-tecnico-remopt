@@ -6,7 +6,10 @@ function isPositiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
 
-function isCartItem(value: unknown): value is CartItem {
+/** Shape accepted from storage: carts saved before photos existed lack `imageUrl`. */
+type StoredCartItem = Omit<CartItem, "imageUrl"> & { imageUrl?: string | null };
+
+function isStoredCartItem(value: unknown): value is StoredCartItem {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -19,7 +22,10 @@ function isCartItem(value: unknown): value is CartItem {
     item.priceCents >= 0 &&
     isPositiveInteger(item.quantity) &&
     typeof item.stock === "number" &&
-    Number.isInteger(item.stock)
+    Number.isInteger(item.stock) &&
+    (item.imageUrl === undefined ||
+      item.imageUrl === null ||
+      typeof item.imageUrl === "string")
   );
 }
 
@@ -34,7 +40,12 @@ export function loadCart(): CartItem[] {
       return [];
     }
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed
+      .filter(isStoredCartItem)
+      .map((item) => ({ ...item, imageUrl: item.imageUrl ?? null }));
   } catch {
     return [];
   }
