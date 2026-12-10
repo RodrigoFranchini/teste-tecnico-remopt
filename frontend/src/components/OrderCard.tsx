@@ -36,10 +36,14 @@ export function OrderCard({ order }: OrderCardProps) {
       </Stack>
 
       <TableContainer>
-        <Table size="small" aria-label={`Itens do pedido ${order.id}`}>
+        <Table
+          size="small"
+          aria-label={`Itens do pedido ${order.id}`}
+          sx={{ tableLayout: "fixed", minWidth: 480 }}
+        >
           <TableHead>
             <TableRow>
-              <TableCell>Produto</TableCell>
+              <TableCell sx={{ width: "40%" }}>Produto</TableCell>
               <TableCell align="right">Qtd.</TableCell>
               <TableCell align="right">Preço unitário</TableCell>
               <TableCell align="right">Subtotal</TableCell>
