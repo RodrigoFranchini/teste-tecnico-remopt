@@ -20,13 +20,20 @@ interface CartPanelProps {
   error: string | null;
   onCheckout: () => void;
   onDismissError: () => void;
+  onClose: () => void;
 }
 
+/**
+ * Cart contents laid out for the drawer: header with close button, a list
+ * that scrolls on its own and a footer that keeps the total and the checkout
+ * button always in view.
+ */
 export function CartPanel({
   submitting,
   error,
   onCheckout,
   onDismissError,
+  onClose,
 }: CartPanelProps) {
   const items = useAppSelector(selectCartItems);
   const totalCents = useAppSelector(selectCartTotalCents);
@@ -58,27 +65,31 @@ export function CartPanel({
   return (
     <Box
       component="section"
-      id="carrinho"
       aria-labelledby="cart-title"
-      sx={{
-        p: 2,
-        bgcolor: tokens.color.paper,
-        border: `1px solid ${tokens.color.ink}`,
-        borderRadius: tokens.radius.card,
-        scrollMarginTop: 24,
-      }}
+      sx={{ height: "100%", display: "flex", flexDirection: "column", bgcolor: tokens.color.paper }}
     >
       <Box
-        component="h2"
-        id="cart-title"
-        sx={{ ...displayText, m: 0, mb: 0.5, fontSize: 24, lineHeight: 1 }}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          px: 2.5,
+          height: 56,
+          flexShrink: 0,
+          borderBottom: `1px solid ${tokens.color.ink}`,
+        }}
       >
-        Carrinho
+        <Box component="h2" id="cart-title" sx={{ ...displayText, m: 0, fontSize: 24, lineHeight: 1 }}>
+          Carrinho
+        </Box>
+        <IconButton onClick={onClose} aria-label="Fechar carrinho" sx={{ mr: -1 }}>
+          <CloseIcon sx={{ fontSize: 22 }} />
+        </IconButton>
       </Box>
 
-      {isEmpty ? (
-        <>
-          <Box sx={{ py: 2 }}>
+      <Box sx={{ flex: 1, overflowY: "auto", px: 2.5 }}>
+        {isEmpty ? (
+          <Box sx={{ py: 3 }}>
             {hydrated ? (
               <>
                 <Box component="p" sx={{ m: 0, fontSize: 15, fontWeight: 600 }}>
@@ -94,48 +105,51 @@ export function CartPanel({
               </Box>
             )}
           </Box>
-          {errorNotice}
-        </>
-      ) : (
-        <>
+        ) : (
           <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
             {items.map((item) => (
               <CartItemRow key={item.productId} item={item} disabled={submitting} />
             ))}
           </Box>
+        )}
+      </Box>
 
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              py: 1.5,
-              mb: 1.5,
-              borderTop: `1px solid ${tokens.color.ink}`,
-            }}
-          >
-            <Box component="span" sx={{ fontSize: 15, fontWeight: 600 }}>
-              Total
+      {(!isEmpty || error) && (
+        <Box sx={{ flexShrink: 0, px: 2.5, pb: 2.5, borderTop: `1px solid ${tokens.color.ink}` }}>
+          {!isEmpty && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                py: 1.5,
+              }}
+            >
+              <Box component="span" sx={{ fontSize: 15, fontWeight: 600 }}>
+                Total
+              </Box>
+              <PriceTag cents={totalCents} size="lg" />
             </Box>
-            <PriceTag cents={totalCents} size="lg" />
-          </Box>
+          )}
 
-          {errorNotice}
+          <Box sx={{ pt: isEmpty ? 2 : 0 }}>{errorNotice}</Box>
 
-          <Button
-            fullWidth
-            onClick={onCheckout}
-            disabled={submitting}
-            sx={{
-              height: 44,
-              fontSize: 15,
-              // While submitting it stays dark: it is busy, not unavailable.
-              "&.Mui-disabled": { bgcolor: tokens.color.ink, color: tokens.color.paper },
-            }}
-          >
-            {submitting ? "Finalizando…" : "Finalizar compra"}
-          </Button>
-        </>
+          {!isEmpty && (
+            <Button
+              fullWidth
+              onClick={onCheckout}
+              disabled={submitting}
+              sx={{
+                height: 44,
+                fontSize: 15,
+                // While submitting it stays dark: it is busy, not unavailable.
+                "&.Mui-disabled": { bgcolor: tokens.color.ink, color: tokens.color.paper },
+              }}
+            >
+              {submitting ? "Finalizando…" : "Finalizar compra"}
+            </Button>
+          )}
+        </Box>
       )}
     </Box>
   );
