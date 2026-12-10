@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Container from "@mui/material/Container";
 import { AppHeader } from "@/components/AppHeader";
+import { CartDrawer } from "@/components/CartDrawer";
 import { Providers } from "@/components/Providers";
 import { archivo } from "@/lib/fonts";
 
@@ -26,6 +27,7 @@ export default function RootLayout({
           >
             {children}
           </Container>
+          <CartDrawer />
         </Providers>
       </body>
     </html>

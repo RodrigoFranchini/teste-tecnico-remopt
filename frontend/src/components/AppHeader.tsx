@@ -6,7 +6,8 @@ import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import { displayText, tokens } from "@/lib/theme";
 import { selectCartCount } from "@/store/cartSlice";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { openCart, selectCartOpen } from "@/store/uiSlice";
 
 const NAV_LINKS = [
   { href: "/", label: "Produtos" },
@@ -32,7 +33,9 @@ const navLinkSx = {
 
 export function AppHeader() {
   const pathname = usePathname();
+  const dispatch = useAppDispatch();
   const cartCount = useAppSelector(selectCartCount);
+  const cartOpen = useAppSelector(selectCartOpen);
 
   return (
     <Box
@@ -83,10 +86,23 @@ export function AppHeader() {
             </Box>
           ))}
           <Box
-            component={Link}
-            href="/#carrinho"
-            aria-label={`Carrinho: ${cartCount} ${cartCount === 1 ? "item" : "itens"}`}
-            sx={navLinkSx}
+            component="button"
+            type="button"
+            onClick={() => dispatch(openCart())}
+            aria-haspopup="dialog"
+            aria-expanded={cartOpen}
+            aria-label={`Abrir carrinho: ${cartCount} ${cartCount === 1 ? "item" : "itens"}`}
+            sx={{
+              ...navLinkSx,
+              p: 0,
+              bgcolor: "transparent",
+              borderLeft: "none",
+              borderRight: "none",
+              font: "inherit",
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
           >
             Carrinho
             <Box
