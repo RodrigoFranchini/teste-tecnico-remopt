@@ -3,11 +3,13 @@ import { displayText, tokens } from "@/lib/theme";
 
 interface PageHeaderProps {
   title: string;
+  /** Id of the heading, for `aria-labelledby`. */
+  id?: string;
   /** Short muted line shown to the right of the title, e.g. counts. */
   meta?: string;
 }
 
-export function PageHeader({ title, meta }: PageHeaderProps) {
+export function PageHeader({ title, id, meta }: PageHeaderProps) {
   return (
     <Box
       sx={{
@@ -22,6 +24,7 @@ export function PageHeader({ title, meta }: PageHeaderProps) {
     >
       <Box
         component="h1"
+        id={id}
         sx={{ ...displayText, m: 0, fontSize: 32, lineHeight: 1, color: tokens.color.ink }}
       >
         {title}
