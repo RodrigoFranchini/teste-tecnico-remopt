@@ -7,6 +7,7 @@ import { router } from './routes';
 export function createApp(): Express {
   const app = express();
 
+  app.disable('x-powered-by');
   app.use(cors());
   app.use(express.json());
   app.use(router);
