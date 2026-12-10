@@ -1,0 +1,39 @@
+import Box from "@mui/material/Box";
+import { displayText, tokens } from "@/lib/theme";
+
+interface PageHeaderProps {
+  title: string;
+  /** Short muted line shown to the right of the title, e.g. counts. */
+  meta?: string;
+}
+
+export function PageHeader({ title, meta }: PageHeaderProps) {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "baseline",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        columnGap: 2,
+        rowGap: 0.5,
+        mb: 2.5,
+      }}
+    >
+      <Box
+        component="h1"
+        sx={{ ...displayText, m: 0, fontSize: 32, lineHeight: 1, color: tokens.color.ink }}
+      >
+        {title}
+      </Box>
+      {meta && (
+        <Box
+          component="p"
+          sx={{ m: 0, fontSize: 13, color: tokens.color.muted, fontVariantNumeric: "tabular-nums" }}
+        >
+          {meta}
+        </Box>
+      )}
+    </Box>
+  );
+}
