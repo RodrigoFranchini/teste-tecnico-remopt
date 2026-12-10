@@ -7,6 +7,7 @@ import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
@@ -63,14 +64,16 @@ export function AppHeader() {
             })}
           </Box>
 
-          <Badge
-            badgeContent={cartCount}
-            color="secondary"
-            max={99}
-            aria-label={`${cartCount} ${cartCount === 1 ? "item" : "itens"} no carrinho`}
+          <IconButton
+            component={Link}
+            href="/#carrinho"
+            color="inherit"
+            aria-label={`Ver carrinho: ${cartCount} ${cartCount === 1 ? "item" : "itens"}`}
           >
-            <ShoppingCartIcon />
-          </Badge>
+            <Badge badgeContent={cartCount} color="secondary" max={99}>
+              <ShoppingCartIcon />
+            </Badge>
+          </IconButton>
         </Toolbar>
       </Container>
     </AppBar>

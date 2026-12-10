@@ -38,8 +38,9 @@ export function CartPanel({
   return (
     <Paper
       component="section"
+      id="carrinho"
       aria-labelledby="cart-title"
-      sx={{ p: 2, position: { md: "sticky" }, top: { md: 88 } }}
+      sx={{ p: 2, position: { md: "sticky" }, top: { md: 88 }, scrollMarginTop: 80 }}
     >
       <Typography id="cart-title" variant="h6" component="h2">
         Carrinho
