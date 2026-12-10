@@ -170,8 +170,9 @@ pedidos no mesmo formato da resposta de `POST /orders`.
 Este projeto foi desenvolvido com auxílio do Claude Code, atuando como orquestrador de
 subagentes (um para o backend e outro para o frontend, cada um na sua branch).
 
-- **Onde**: estrutura inicial do backend e do frontend, configuração do Docker, testes e
-  rascunho deste README.
+- **Onde**: estrutura inicial do backend e do frontend, configuração do Docker, testes,
+  rascunho deste README, propostas de design (simuladas e ajustadas em várias rodadas
+  antes do código) e busca das fotos.
 - **Como foi conferido**: leitura do código gerado, execução da suíte de testes via Docker,
   subida completa com `docker compose up --build` e teste manual do fluxo na tela (compra
   com sucesso, compra sem estoque, histórico). As regras críticas (transação, lock,
