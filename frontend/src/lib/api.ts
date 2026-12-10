@@ -99,8 +99,10 @@ export function getErrorMessage(error: unknown): string {
 }
 
 export const api = {
-  getProducts(): Promise<Product[]> {
-    return request<Product[]>("/products");
+  /** Lists products; with `search`, only those whose name contains it (accents ignored). */
+  getProducts(search?: string): Promise<Product[]> {
+    const query = search ? `?${new URLSearchParams({ search })}` : "";
+    return request<Product[]>(`/products${query}`);
   },
 
   getOrders(): Promise<Order[]> {
