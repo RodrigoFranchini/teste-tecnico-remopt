@@ -39,7 +39,17 @@ services:
       retries: 10
       start_period: 10s
 
-  # frontend: (adicionado no fluxo do frontend)
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Endereço da API visto pelo navegador (embutido no bundle no build).
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
 
   # Testes de integração do backend contra o banco market_test:
   #   docker compose --profile test run --rm backend-test
