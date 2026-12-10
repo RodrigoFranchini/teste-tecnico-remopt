@@ -101,6 +101,8 @@ export function AppHeader() {
               borderRight: "none",
               cursor: "pointer",
               ...navLinkSx,
+              // On desktop the cart is always visible beside the products.
+              "@media (min-width: 900px)": { display: "none" },
             }}
           >
             Carrinho
