@@ -1,3 +1,5 @@
+import { Shop } from "@/components/Shop";
+
 export default function HomePage() {
-  return <main>Mercado Online</main>;
+  return <Shop />;
 }
