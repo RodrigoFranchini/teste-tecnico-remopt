@@ -1,10 +1,8 @@
 "use client";
 
-import IconButton from "@mui/material/IconButton";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import AddIcon from "@mui/icons-material/Add";
-import RemoveIcon from "@mui/icons-material/Remove";
+import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
+import { tokens } from "@/lib/theme";
 
 interface QuantitySelectorProps {
   value: number;
@@ -14,9 +12,11 @@ interface QuantitySelectorProps {
   disabled?: boolean;
   /** Used in the buttons' accessible names, e.g. the product name. */
   label: string;
+  /** Outer height in px: 36 on product cards, 30 in the cart. */
+  height?: number;
 }
 
-/** Minus/plus stepper bounded to [min, max]. */
+/** Compact minus/value/plus stepper bounded to [min, max]. */
 export function QuantitySelector({
   value,
   min = 1,
@@ -24,42 +24,65 @@ export function QuantitySelector({
   onChange,
   disabled = false,
   label,
+  height = 36,
 }: QuantitySelectorProps) {
+  const cell = height - 2;
+  const stepButton = {
+    width: cell,
+    height: cell,
+    fontSize: 18,
+    fontWeight: 600,
+    color: tokens.color.ink,
+    borderRadius: tokens.radius.control,
+    transition: tokens.transition,
+    "&:hover": { bgcolor: tokens.color.photo },
+    "&.Mui-disabled": { color: tokens.color.disabled },
+  } as const;
+
   return (
-    <Stack
-      direction="row"
+    <Box
       sx={{
+        display: "inline-flex",
         alignItems: "center",
-        border: 1,
-        borderColor: "divider",
-        borderRadius: 2,
-        width: "fit-content",
+        flexShrink: 0,
+        boxSizing: "border-box",
+        height,
+        border: `1px solid ${tokens.color.line}`,
+        borderRadius: tokens.radius.control,
+        bgcolor: tokens.color.paper,
       }}
     >
-      <IconButton
-        size="small"
+      <ButtonBase
         onClick={() => onChange(value - 1)}
         disabled={disabled || value <= min}
         aria-label={`Diminuir quantidade de ${label}`}
+        sx={stepButton}
       >
-        <RemoveIcon fontSize="small" />
-      </IconButton>
-      <Typography
+        <span aria-hidden="true">−</span>
+      </ButtonBase>
+      <Box
         component="output"
         aria-live="polite"
         aria-label={`Quantidade de ${label}`}
-        sx={{ minWidth: 32, textAlign: "center", fontWeight: 600 }}
+        sx={{
+          minWidth: 24,
+          textAlign: "center",
+          fontWeight: 600,
+          fontSize: 14,
+          fontVariantNumeric: "tabular-nums",
+          color: disabled ? tokens.color.disabled : tokens.color.ink,
+        }}
       >
         {value}
-      </Typography>
-      <IconButton
-        size="small"
+      </Box>
+      <ButtonBase
         onClick={() => onChange(value + 1)}
         disabled={disabled || value >= max}
         aria-label={`Aumentar quantidade de ${label}`}
+        sx={stepButton}
       >
-        <AddIcon fontSize="small" />
-      </IconButton>
-    </Stack>
+        <span aria-hidden="true">+</span>
+      </ButtonBase>
+    </Box>
   );
 }
