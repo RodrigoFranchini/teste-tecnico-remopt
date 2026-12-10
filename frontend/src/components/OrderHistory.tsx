@@ -6,6 +6,8 @@ import Box from "@mui/material/Box";
 import { api, getErrorMessage } from "@/lib/api";
 import { tokens } from "@/lib/theme";
 import type { Order } from "@/lib/types";
+import { useAppSelector } from "@/store/hooks";
+import { selectStockVersion } from "@/store/uiSlice";
 import { LoadError } from "./ErrorNotice";
 import { OrderCard, OrderCardSkeleton } from "./OrderCard";
 import { PageHeader } from "./PageHeader";
@@ -21,6 +23,7 @@ function ordersMeta(orders: Order[] | null): string | undefined {
 export function OrderHistory() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const stockVersion = useAppSelector(selectStockVersion);
 
   const loadOrders = useCallback(
     () =>
@@ -34,9 +37,10 @@ export function OrderHistory() {
     [],
   );
 
+  // Reloads on first render and after a purchase made from the cart drawer.
   useEffect(() => {
     void loadOrders();
-  }, [loadOrders]);
+  }, [loadOrders, stockVersion]);
 
   function handleRetry() {
     setError(null);
