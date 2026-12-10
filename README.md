@@ -1,0 +1,171 @@
+# Mercado Online — Teste técnico Remopt
+
+Um pequeno mercado online: a pessoa vê os produtos disponíveis, monta um carrinho e
+finaliza a compra. A compra é registrada no banco e o estoque de cada produto diminui,
+com a regra de **tudo ou nada**.
+
+| Camada   | Tecnologia                                                       |
+| -------- | ---------------------------------------------------------------- |
+| Backend  | Node.js 22, TypeScript, Express, Sequelize                       |
+| Banco    | PostgreSQL 16                                                    |
+| Frontend | Next.js (App Router), React, TypeScript, MUI, Redux Toolkit      |
+| Ambiente | Docker e Docker Compose                                          |
+
+## Como rodar
+
+Pré-requisito: apenas Docker (com Docker Compose v2). Na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+Esse comando sobe o banco, roda as migrações e o seed no backend e sobe o frontend.
+Não é preciso rodar `npm install` nem criar o banco à mão.
+
+| Serviço  | Endereço                                   |
+| -------- | ------------------------------------------ |
+| Tela     | http://localhost:3000                      |
+| API      | http://localhost:4000 (ex.: `GET /products`) |
+| Postgres | `localhost:5433` (usuário/senha `market`/`market`, banco `market`) |
+
+O banco começa com 12 produtos de exemplo, com estoques diferentes e dois produtos
+esgotados. Para recomeçar do zero (apagando compras e estoque):
+
+```bash
+docker compose down -v
+```
+
+## Como rodar os testes
+
+Os testes do backend são de integração: sobem o app Express em memória (Supertest) e
+falam com um Postgres real, num banco separado (`market_test`), criado automaticamente
+na primeira subida do container do banco.
+
+Via Docker (recomendado):
+
+```bash
+docker compose --profile test run --rm backend-test
+```
+
+Localmente (Node 22, com o banco do compose de pé em `localhost:5433`):
+
+```bash
+cd backend
+npm install
+npm test
+```
+
+Cenários cobertos:
+
+- compra com sucesso, que diminui o estoque e registra pedido e itens com o preço do banco;
+- compra recusada por falta de estoque, que não altera nada no banco (nem estoque, nem pedidos);
+- compras com dados inválidos: carrinho vazio, quantidade zero/negativa/não inteira,
+  produto inexistente e corpo mal formado;
+- duas compras simultâneas do último item: só uma passa e o estoque não fica negativo;
+- soma de valores sem erro de arredondamento (0,10 + 0,20 = 0,30).
+
+## Rotas da API
+
+Base: `http://localhost:4000`. Todas as respostas são JSON. Valores em dinheiro são
+**inteiros em centavos** (`1990` = R$ 19,90).
+
+Formato de erro (todas as rotas):
+
+```json
+{ "error": { "code": "CODIGO", "message": "Mensagem legível em português", "details": {} } }
+```
+
+### `GET /health`
+
+Verifica se a API está no ar. Resposta `200`: `{ "status": "ok" }`.
+
+### `GET /products`
+
+Lista os produtos em ordem de nome.
+
+Resposta `200`:
+
+```json
+[
+  { "id": 1, "name": "Arroz 5kg", "priceCents": 2990, "stock": 15 },
+  { "id": 2, "name": "Azeite 500ml", "priceCents": 3450, "stock": 0 }
+]
+```
+
+### `POST /orders`
+
+Finaliza uma compra. O corpo traz apenas produtos e quantidades; preço e total são
+calculados no backend com os valores do banco.
+
+Corpo:
+
+```json
+{ "items": [ { "productId": 1, "quantity": 2 }, { "productId": 3, "quantity": 1 } ] }
+```
+
+Resposta `201`:
+
+```json
+{
+  "id": 7,
+  "createdAt": "2026-12-10T18:30:00.000Z",
+  "totalCents": 6970,
+  "items": [
+    { "productId": 1, "productName": "Arroz 5kg", "quantity": 2, "unitPriceCents": 2990, "subtotalCents": 5980 },
+    { "productId": 3, "productName": "Café 500g", "quantity": 1, "unitPriceCents": 990, "subtotalCents": 990 }
+  ]
+}
+```
+
+Erros:
+
+| Status | `code`               | Quando                                                                                         |
+| ------ | -------------------- | ---------------------------------------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`   | corpo mal formado, carrinho vazio, quantidade zero/negativa/não inteira, `productId` inválido ou repetido |
+| 404    | `PRODUCT_NOT_FOUND`  | algum `productId` não existe (`details.productIds` lista quais)                                 |
+| 409    | `INSUFFICIENT_STOCK` | algum produto não tem estoque suficiente; `message` cita o(s) produto(s) e `details.products` traz `{ productId, name, available, requested }` |
+
+Em qualquer erro, nada é gravado e nenhum estoque muda.
+
+### `GET /orders`
+
+Histórico de compras, da mais recente para a mais antiga. Resposta `200`: lista de
+pedidos no mesmo formato da resposta de `POST /orders`.
+
+## Decisões tomadas e por quê
+
+- **Dinheiro em centavos (inteiro)**: evita erro de ponto flutuante (0,1 + 0,2). O banco
+  guarda `INTEGER`, as contas são feitas com inteiros e a formatação em R$ acontece só
+  na tela (`Intl.NumberFormat`).
+- **Tudo ou nada com transação**: a criação do pedido roda numa única transação do
+  Sequelize. Se qualquer verificação falha, a transação é desfeita e nada é gravado.
+- **Concorrência**: os produtos do pedido são lidos com `SELECT ... FOR UPDATE`, em
+  ordem de id (evita deadlock entre dois pedidos com os mesmos produtos). A segunda
+  compra simultânea espera a primeira terminar e já enxerga o estoque atualizado. Como
+  última barreira, a tabela tem `CHECK (stock >= 0)`.
+- **Preço no momento da compra**: `order_items.unit_price_cents` guarda o preço do
+  produto no momento da compra, para o histórico não mudar se o preço mudar depois.
+- **Produto repetido no carrinho é recusado (400)**: o frontend já agrupa por produto;
+  receber o mesmo id duas vezes indica um cliente com problema.
+- **Produto inexistente responde 404** e **falta de estoque responde 409** (conflito com
+  o estado atual), para a tela poder diferenciar os casos.
+- **Migrações com Umzug + seed idempotente**: as tabelas são criadas na subida do
+  backend; o seed só insere produtos quando a tabela está vazia, então reiniciar o
+  container não duplica dados.
+- **Testes contra Postgres real**: transação, `FOR UPDATE` e `CHECK` são comportamentos do
+  banco; mockar o banco esconderia justamente o que precisa ser testado.
+- **Carrinho no frontend com Redux Toolkit**: o estado do carrinho fica num slice; a
+  quantidade é limitada ao estoque exibido. O carrinho é salvo no `localStorage` para
+  sobreviver a um recarregamento da página.
+
+## Uso de IA
+
+Este projeto foi desenvolvido com auxílio do Claude Code, atuando como orquestrador de
+subagentes (um para o backend e outro para o frontend, cada um na sua branch).
+
+- **Onde**: estrutura inicial do backend e do frontend, configuração do Docker, testes e
+  rascunho deste README.
+- **Como foi conferido**: leitura do código gerado, execução da suíte de testes via Docker,
+  subida completa com `docker compose up --build` e teste manual do fluxo na tela (compra
+  com sucesso, compra sem estoque, histórico). As regras críticas (transação, lock,
+  centavos) foram revisadas linha a linha.
