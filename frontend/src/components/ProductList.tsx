@@ -6,11 +6,11 @@ import type { Product } from "@/lib/types";
 import { tokens } from "@/lib/theme";
 import { ProductCard, ProductCardSkeleton } from "./ProductCard";
 
-const SKELETON_COUNT = 6;
+const SKELETON_COUNT = 8;
 
 /**
  * Responsive grid driven by the width of the products column (container
- * queries), so it adapts both to the viewport and to the cart column beside it.
+ * queries): 1 to 4 columns depending on the space available.
  * The column gap is twice the shelf bleed, so shelf segments join per row.
  */
 function ProductGrid({ children, label }: { children: ReactNode; label: string }) {
@@ -32,6 +32,9 @@ function ProductGrid({ children, label }: { children: ReactNode; label: string }
           },
           "@container (min-width: 600px)": {
             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          },
+          "@container (min-width: 880px)": {
+            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
           },
           "& > li": { minWidth: 0 },
         }}
