@@ -29,9 +29,9 @@ describe('GET /products', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
-      { id: 2, name: 'Arroz 5kg', priceCents: 2990, stock: 15 },
-      { id: 3, name: 'Azeite 500ml', priceCents: 3450, stock: 0 },
-      { id: 1, name: 'Café 500g', priceCents: 990, stock: 4 },
+      { id: 2, name: 'Arroz 5kg', priceCents: 2990, stock: 15, imageUrl: null },
+      { id: 3, name: 'Azeite 500ml', priceCents: 3450, stock: 0, imageUrl: null },
+      { id: 1, name: 'Café 500g', priceCents: 990, stock: 4, imageUrl: null },
     ]);
   });
 
@@ -40,6 +40,25 @@ describe('GET /products', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
+  });
+});
+
+describe('fotos dos produtos', () => {
+  it('devolve o imageUrl gravado no produto', async () => {
+    await insertProducts([
+      { name: 'Arroz 5kg', priceCents: 2990, stock: 15, imageUrl: '/images/products/arroz.jpg' },
+    ]);
+
+    const res = await request(app).get('/products');
+
+    expect(res.body[0].imageUrl).toBe('/images/products/arroz.jpg');
+  });
+
+  it('serve o arquivo da foto como imagem', async () => {
+    const res = await request(app).get('/images/products/arroz.jpg');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('image/jpeg');
   });
 });
 
