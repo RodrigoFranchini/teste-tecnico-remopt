@@ -4,6 +4,7 @@ import { sequelize } from './sequelize';
 import * as createProducts from './migrations/001-create-products';
 import * as createOrders from './migrations/002-create-orders';
 import * as createOrderItems from './migrations/003-create-order-items';
+import * as addProductImageUrl from './migrations/004-add-product-image-url';
 
 export type Migration = MigrationFn<QueryInterface>;
 
@@ -12,6 +13,7 @@ const migrations = [
   { name: '001-create-products', ...createProducts },
   { name: '002-create-orders', ...createOrders },
   { name: '003-create-order-items', ...createOrderItems },
+  { name: '004-add-product-image-url', ...addProductImageUrl },
 ];
 
 export const migrator = new Umzug({
