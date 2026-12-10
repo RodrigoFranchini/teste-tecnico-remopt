@@ -84,6 +84,11 @@ Verifica se a API está no ar. Resposta `200`: `{ "status": "ok" }`.
 Lista os produtos em ordem de nome. `imageUrl` é o caminho da foto relativo à API
 (ou `null` quando o produto não tem foto).
 
+Parâmetro opcional `search`: filtra pelos produtos que têm o texto no nome, sem
+diferenciar maiúsculas nem acentos (ex.: `GET /products?search=feijao` encontra
+"Feijão carioca 1kg"). Busca em branco lista todos. Mais de 100 caracteres ou o
+parâmetro repetido respondem `400 VALIDATION_ERROR`.
+
 Resposta `200`:
 
 ```json
@@ -164,6 +169,10 @@ pedidos no mesmo formato da resposta de `POST /orders`.
 - **Carrinho no frontend com Redux Toolkit**: o estado do carrinho fica num slice; a
   quantidade é limitada ao estoque exibido. O carrinho é salvo no `localStorage` para
   sobreviver a um recarregamento da página.
+- **Busca por nome no backend**: o filtro fica na API (`ILIKE` com `unaccent` do
+  Postgres), para valer para qualquer cliente e ser coberto pelos testes. Ignorar acentos
+  importa em português ("pao" precisa achar "Pão de forma"). `%` e `_` digitados são
+  escapados para não funcionarem como curinga.
 
 ## Uso de IA
 
