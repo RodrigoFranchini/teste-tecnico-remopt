@@ -1,9 +1,46 @@
 "use client";
 
-import Grid from "@mui/material/Grid";
-import Typography from "@mui/material/Typography";
+import type { ReactNode } from "react";
+import Box from "@mui/material/Box";
 import type { Product } from "@/lib/types";
-import { ProductCard } from "./ProductCard";
+import { tokens } from "@/lib/theme";
+import { ProductCard, ProductCardSkeleton } from "./ProductCard";
+
+const SKELETON_COUNT = 6;
+
+/**
+ * Responsive grid driven by the width of the products column (container
+ * queries), so it adapts both to the viewport and to the cart column beside it.
+ * The column gap is twice the shelf bleed, so shelf segments join per row.
+ */
+function ProductGrid({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <Box sx={{ containerType: "inline-size" }}>
+      <Box
+        component="ul"
+        aria-label={label}
+        sx={{
+          listStyle: "none",
+          m: 0,
+          p: 0,
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          columnGap: "12px",
+          rowGap: "20px",
+          "@container (min-width: 392px)": {
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          },
+          "@container (min-width: 600px)": {
+            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          },
+          "& > li": { minWidth: 0 },
+        }}
+      >
+        {children}
+      </Box>
+    </Box>
+  );
+}
 
 interface ProductListProps {
   products: Product[];
@@ -12,19 +49,31 @@ interface ProductListProps {
 export function ProductList({ products }: ProductListProps) {
   if (products.length === 0) {
     return (
-      <Typography color="text.secondary">
+      <Box component="p" sx={{ m: 0, color: tokens.color.muted }}>
         Nenhum produto cadastrado no momento.
-      </Typography>
+      </Box>
     );
   }
 
   return (
-    <Grid container spacing={2}>
+    <ProductGrid label="Produtos">
       {products.map((product) => (
-        <Grid key={product.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+        <li key={product.id}>
           <ProductCard product={product} />
-        </Grid>
+        </li>
       ))}
-    </Grid>
+    </ProductGrid>
+  );
+}
+
+export function ProductListSkeleton() {
+  return (
+    <ProductGrid label="Carregando produtos">
+      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+        <li key={index}>
+          <ProductCardSkeleton />
+        </li>
+      ))}
+    </ProductGrid>
   );
 }

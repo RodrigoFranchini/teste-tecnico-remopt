@@ -1,15 +1,16 @@
-import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 import { formatDateTime } from "@/lib/date";
-import { formatCents } from "@/lib/money";
+import { formatAmount, formatCents } from "@/lib/money";
+import { tokens } from "@/lib/theme";
 import type { Order } from "@/lib/types";
+import { PRICE_TAG_HEIGHT, PriceTag } from "./PriceTag";
+
+const cardSx = {
+  p: 2,
+  bgcolor: tokens.color.paper,
+  border: `1px solid ${tokens.color.line}`,
+  borderRadius: tokens.radius.card,
+} as const;
 
 interface OrderCardProps {
   order: Order;
@@ -17,58 +18,100 @@ interface OrderCardProps {
 
 export function OrderCard({ order }: OrderCardProps) {
   return (
-    <Paper component="article" sx={{ p: 2 }}>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        sx={{ justifyContent: "space-between", gap: 0.5, mb: 1 }}
+    <Box component="article" aria-labelledby={`order-${order.id}`} sx={cardSx}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: 2,
+          pb: 1.5,
+          borderBottom: `1px solid ${tokens.color.line}`,
+        }}
       >
-        <div>
-          <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Box
+            component="h2"
+            id={`order-${order.id}`}
+            sx={{ m: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}
+          >
             Pedido nº {order.id}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+          </Box>
+          <Box component="p" sx={{ m: 0, mt: 0.25, fontSize: 13, color: tokens.color.muted }}>
             <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
-          </Typography>
-        </div>
-        <Typography variant="h6" component="p" color="primary">
-          {formatCents(order.totalCents)}
-        </Typography>
-      </Stack>
+          </Box>
+        </Box>
+        <PriceTag cents={order.totalCents} size="md" />
+      </Box>
 
-      <TableContainer>
-        <Table
-          size="small"
-          aria-label={`Itens do pedido ${order.id}`}
-          sx={{ tableLayout: "fixed", minWidth: 480 }}
+      <Box
+        component="ul"
+        aria-label={`Itens do pedido ${order.id}`}
+        sx={{ listStyle: "none", m: 0, p: 0 }}
+      >
+        {order.items.map((item) => (
+          <Box
+            component="li"
+            key={item.productId}
+            sx={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: 2,
+              py: 1.25,
+              "& + &": { borderTop: `1px solid ${tokens.color.line}` },
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Box sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>
+                {item.productName}
+              </Box>
+              <Box sx={{ fontSize: 12, color: tokens.color.muted }}>
+                {item.quantity} × {formatCents(item.unitPriceCents)}
+              </Box>
+            </Box>
+            <Box sx={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+              {formatAmount(item.subtotalCents)}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+/** Loading placeholder shaped like an order card. */
+export function OrderCardSkeleton() {
+  const block = { bgcolor: tokens.color.photo, borderRadius: tokens.radius.tag };
+  return (
+    <Box aria-hidden="true" sx={cardSx}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: 2,
+          pb: 1.5,
+          borderBottom: `1px solid ${tokens.color.line}`,
+        }}
+      >
+        <Box>
+          <Box sx={{ ...block, width: 110, height: 14, mt: "3px" }} />
+          <Box sx={{ ...block, width: 140, height: 10, mt: 1 }} />
+        </Box>
+        <Box sx={{ ...block, width: 76, height: PRICE_TAG_HEIGHT.md }} />
+      </Box>
+      {[0, 1].map((row) => (
+        <Box
+          key={row}
+          sx={{ display: "flex", justifyContent: "space-between", py: 1.5 }}
         >
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ width: "40%" }}>Produto</TableCell>
-              <TableCell align="right">Qtd.</TableCell>
-              <TableCell align="right">Preço unitário</TableCell>
-              <TableCell align="right">Subtotal</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {order.items.map((item) => (
-              <TableRow key={item.productId}>
-                <TableCell>{item.productName}</TableCell>
-                <TableCell align="right">{item.quantity}</TableCell>
-                <TableCell align="right">{formatCents(item.unitPriceCents)}</TableCell>
-                <TableCell align="right">{formatCents(item.subtotalCents)}</TableCell>
-              </TableRow>
-            ))}
-            <TableRow>
-              <TableCell colSpan={3} align="right" sx={{ fontWeight: 700, borderBottom: 0 }}>
-                Total
-              </TableCell>
-              <TableCell align="right" sx={{ fontWeight: 700, borderBottom: 0 }}>
-                {formatCents(order.totalCents)}
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Paper>
+          <Box>
+            <Box sx={{ ...block, width: 150, height: 12 }} />
+            <Box sx={{ ...block, width: 90, height: 10, mt: 1 }} />
+          </Box>
+          <Box sx={{ ...block, width: 48, height: 12 }} />
+        </Box>
+      ))}
+    </Box>
   );
 }

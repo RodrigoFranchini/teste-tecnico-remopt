@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Container from "@mui/material/Container";
 import { AppHeader } from "@/components/AppHeader";
 import { Providers } from "@/components/Providers";
+import { archivo } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "Mercado Online",
@@ -14,11 +15,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={archivo.variable}>
       <body>
         <Providers>
           <AppHeader />
-          <Container component="main" maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
+          <Container
+            component="main"
+            maxWidth="lg"
+            sx={{ px: { xs: 2, md: 3 }, pt: { xs: 3, md: 4 }, pb: 8 }}
+          >
             {children}
           </Container>
         </Providers>

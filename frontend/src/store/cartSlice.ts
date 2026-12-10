@@ -12,6 +12,8 @@ export interface CartItem {
   priceCents: number;
   quantity: number;
   stock: number;
+  /** Photo path (see `Product.imageUrl`); null for carts saved before it existed. */
+  imageUrl: string | null;
 }
 
 export interface CartState {
@@ -47,6 +49,7 @@ const cartSlice = createSlice({
         name: product.name,
         priceCents: product.priceCents,
         stock: product.stock,
+        imageUrl: product.imageUrl ?? null,
         quantity: clampQuantity(current + quantity, product.stock),
       };
     },
@@ -87,6 +90,7 @@ const cartSlice = createSlice({
         item.name = product.name;
         item.priceCents = product.priceCents;
         item.stock = product.stock;
+        item.imageUrl = product.imageUrl ?? null;
         item.quantity = clampQuantity(item.quantity, product.stock);
       }
     },
@@ -97,6 +101,7 @@ const cartSlice = createSlice({
         if (item.stock > 0) {
           state.items[item.productId] = {
             ...item,
+            imageUrl: item.imageUrl ?? null,
             quantity: clampQuantity(item.quantity, item.stock),
           };
         }

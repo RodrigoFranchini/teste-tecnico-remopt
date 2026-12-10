@@ -1,10 +1,11 @@
-const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeStyle: "short",
-});
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
+const timeFormatter = new Intl.DateTimeFormat("pt-BR", { timeStyle: "short" });
 
-/** Formats an ISO date string as a pt-BR date and time (e.g. "10/12/2026, 15:30"). */
+/** Formats an ISO date string as a pt-BR date and time (e.g. "10/12/2026 às 15:30"). */
 export function formatDateTime(isoDate: string): string {
   const date = new Date(isoDate);
-  return Number.isNaN(date.getTime()) ? isoDate : dateTimeFormatter.format(date);
+  if (Number.isNaN(date.getTime())) {
+    return isoDate;
+  }
+  return `${dateFormatter.format(date)} às ${timeFormatter.format(date)}`;
 }

@@ -1,15 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
-import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
 import Snackbar from "@mui/material/Snackbar";
-import Typography from "@mui/material/Typography";
+import CloseIcon from "@mui/icons-material/Close";
 import { api, getErrorMessage } from "@/lib/api";
 import { formatCents } from "@/lib/money";
+import { tokens } from "@/lib/theme";
 import type { Order, Product } from "@/lib/types";
 import {
   clearCart,
@@ -19,7 +17,19 @@ import {
 } from "@/store/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { CartPanel } from "./CartPanel";
-import { ProductList } from "./ProductList";
+import { ErrorNotice, LoadError } from "./ErrorNotice";
+import { PageHeader } from "./PageHeader";
+import { ProductList, ProductListSkeleton } from "./ProductList";
+
+function productsMeta(products: Product[] | null): string | undefined {
+  if (!products) {
+    return undefined;
+  }
+  const total = products.length;
+  const missing = products.filter((product) => product.stock <= 0).length;
+  const count = `${total} ${total === 1 ? "produto" : "produtos"}`;
+  return missing > 0 ? `${count} · ${missing} em falta` : count;
+}
 
 /** Home screen: product list plus cart and checkout. */
 export function Shop() {
@@ -89,47 +99,67 @@ export function Shop() {
 
   return (
     <>
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <Typography variant="h5" component="h1" sx={{ mb: 2, fontWeight: 700 }}>
-            Produtos
-          </Typography>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          gap: 4,
+          alignItems: "start",
+          "@media (min-width: 900px)": {
+            gridTemplateColumns: "minmax(0, 1fr) 320px",
+          },
+        }}
+      >
+        <Box component="section" aria-labelledby="products-title">
+          <PageHeader id="products-title" title="Produtos" meta={productsMeta(products)} />
           <ProductsContent
             products={products}
             error={loadError}
             onRetry={handleRetry}
           />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
+        </Box>
+        <Box sx={{ "@media (min-width: 900px)": { position: "sticky", top: 24 } }}>
           <CartPanel
             submitting={submitting}
             error={checkoutError}
             onCheckout={handleCheckout}
             onDismissError={() => setCheckoutError(null)}
           />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
       <Snackbar
         open={successOpen}
         autoHideDuration={8000}
+        transitionDuration={0}
         onClose={(_, reason) => {
           if (reason !== "clickaway") {
             setSuccessOpen(false);
           }
         }}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert
-          severity="success"
-          variant="filled"
-          onClose={() => setSuccessOpen(false)}
-          sx={{ width: "100%" }}
-        >
-          {placedOrder &&
-            `Compra finalizada! Pedido nº ${placedOrder.id} no total de ${formatCents(placedOrder.totalCents)}.`}
-        </Alert>
-      </Snackbar>
+        message={
+          placedOrder &&
+          `Compra finalizada · Pedido nº ${placedOrder.id} · ${formatCents(placedOrder.totalCents)}`
+        }
+        action={
+          <IconButton
+            size="small"
+            onClick={() => setSuccessOpen(false)}
+            aria-label="Fechar"
+            sx={{
+              color: tokens.color.paper,
+              "&:hover": { bgcolor: tokens.color.inkHover },
+              // The ink focus ring would vanish on the dark snackbar.
+              "&.Mui-focusVisible, &:focus-visible": {
+                outlineColor: tokens.color.paper,
+              },
+            }}
+          >
+            <CloseIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        }
+      />
     </>
   );
 }
@@ -142,34 +172,19 @@ interface ProductsContentProps {
 
 function ProductsContent({ products, error, onRetry }: ProductsContentProps) {
   if (error && !products) {
-    return (
-      <Alert
-        severity="error"
-        action={
-          <Button color="inherit" size="small" onClick={onRetry}>
-            Tentar novamente
-          </Button>
-        }
-      >
-        {error}
-      </Alert>
-    );
+    return <LoadError message={error} onRetry={onRetry} />;
   }
 
   if (!products) {
-    return (
-      <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-        <CircularProgress aria-label="Carregando produtos" />
-      </Box>
-    );
+    return <ProductListSkeleton />;
   }
 
   return (
     <>
       {error && (
-        <Alert severity="warning" sx={{ mb: 2 }}>
+        <ErrorNotice sx={{ mb: 2 }}>
           Não foi possível atualizar os produtos: {error}
-        </Alert>
+        </ErrorNotice>
       )}
       <ProductList products={products} />
     </>

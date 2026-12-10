@@ -4,6 +4,12 @@ export interface Product {
   name: string;
   priceCents: number;
   stock: number;
+  /**
+   * Path of the product photo relative to the API base (e.g.
+   * `/images/products/arroz.jpg`), or null when there is none. Older API
+   * versions omit the field, so it may also be missing.
+   */
+  imageUrl?: string | null;
 }
 
 export interface OrderItem {
