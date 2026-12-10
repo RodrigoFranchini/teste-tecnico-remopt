@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Container from "@mui/material/Container";
+import { AppHeader } from "@/components/AppHeader";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
@@ -14,7 +16,12 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <AppHeader />
+          <Container component="main" maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
+            {children}
+          </Container>
+        </Providers>
       </body>
     </html>
   );
