@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { createOrder, listOrders } from '../services/orderService';
 import { listProducts } from '../services/productService';
 import { parseCreateOrderInput } from '../validation/orderValidation';
+import { parseProductSearch } from '../validation/productValidation';
 
 // Express 5 encaminha ao middleware de erro as rejeições dos handlers async.
 export const router = Router();
@@ -11,9 +12,10 @@ router.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-// GET /products: lista todos os produtos (nome, preço em centavos e estoque), em ordem de nome.
-router.get('/products', async (_req, res) => {
-  res.json(await listProducts());
+// GET /products: lista os produtos (nome, preço em centavos, estoque e foto), em ordem de nome.
+// Com ?search=texto, só os que têm o texto no nome (sem diferenciar maiúsculas nem acentos).
+router.get('/products', async (req, res) => {
+  res.json(await listProducts(parseProductSearch(req.query.search)));
 });
 
 // POST /orders: finaliza uma compra. Valida o corpo, cria o pedido numa transação
