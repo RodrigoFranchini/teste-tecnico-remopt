@@ -16,19 +16,22 @@ import { ErrorNotice } from "./ErrorNotice";
 import { PriceTag } from "./PriceTag";
 
 interface CartPanelProps {
+  /** "sidebar": fixed column on desktop. "drawer": mobile side drawer with a close button. */
+  variant: "sidebar" | "drawer";
   submitting: boolean;
   error: string | null;
   onCheckout: () => void;
   onDismissError: () => void;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 /**
- * Cart contents laid out for the drawer: header with close button, a list
- * that scrolls on its own and a footer that keeps the total and the checkout
- * button always in view.
+ * Cart contents: header, a list that scrolls on its own and a footer that
+ * keeps the total and the checkout button always in view. As a desktop column
+ * it is a bordered box no taller than the screen; in the drawer it fills it.
  */
 export function CartPanel({
+  variant,
   submitting,
   error,
   onCheckout,
@@ -39,6 +42,8 @@ export function CartPanel({
   const totalCents = useAppSelector(selectCartTotalCents);
   const hydrated = useAppSelector(selectCartHydrated);
   const isEmpty = items.length === 0;
+  const isDrawer = variant === "drawer";
+  const titleId = `cart-title-${variant}`;
 
   const errorNotice = error && (
     <ErrorNotice
@@ -65,8 +70,20 @@ export function CartPanel({
   return (
     <Box
       component="section"
-      aria-labelledby="cart-title"
-      sx={{ height: "100%", display: "flex", flexDirection: "column", bgcolor: tokens.color.paper }}
+      aria-labelledby={titleId}
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        bgcolor: tokens.color.paper,
+        ...(isDrawer
+          ? { height: "100%" }
+          : {
+              maxHeight: "calc(100vh - 48px)",
+              border: `1px solid ${tokens.color.ink}`,
+              borderRadius: tokens.radius.card,
+              overflow: "hidden",
+            }),
+      }}
     >
       <Box
         sx={{
@@ -76,15 +93,17 @@ export function CartPanel({
           px: 2.5,
           height: 56,
           flexShrink: 0,
-          borderBottom: `1px solid ${tokens.color.ink}`,
+          borderBottom: `1px solid ${isDrawer ? tokens.color.ink : tokens.color.line}`,
         }}
       >
-        <Box component="h2" id="cart-title" sx={{ ...displayText, m: 0, fontSize: 24, lineHeight: 1 }}>
+        <Box component="h2" id={titleId} sx={{ ...displayText, m: 0, fontSize: 24, lineHeight: 1 }}>
           Carrinho
         </Box>
-        <IconButton onClick={onClose} aria-label="Fechar carrinho" sx={{ mr: -1 }}>
-          <CloseIcon sx={{ fontSize: 22 }} />
-        </IconButton>
+        {isDrawer && onClose && (
+          <IconButton onClick={onClose} aria-label="Fechar carrinho" sx={{ mr: -1 }}>
+            <CloseIcon sx={{ fontSize: 22 }} />
+          </IconButton>
+        )}
       </Box>
 
       <Box sx={{ flex: 1, overflowY: "auto", px: 2.5 }}>
