@@ -14,6 +14,11 @@ interface QuantitySelectorProps {
   label: string;
   /** Outer height in px: 36 on product cards, 30 in the cart. */
   height?: number;
+  /**
+   * When given, "−" at the minimum stays enabled and calls this instead
+   * (in the cart, going below 1 removes the item).
+   */
+  onRemove?: () => void;
 }
 
 /** Compact minus/value/plus stepper bounded to [min, max]. */
@@ -25,7 +30,9 @@ export function QuantitySelector({
   disabled = false,
   label,
   height = 36,
+  onRemove,
 }: QuantitySelectorProps) {
+  const removesOnDecrease = onRemove !== undefined && value <= min;
   const stepButton = {
     width: 28,
     height: height - 2,
@@ -52,9 +59,11 @@ export function QuantitySelector({
       }}
     >
       <ButtonBase
-        onClick={() => onChange(value - 1)}
-        disabled={disabled || value <= min}
-        aria-label={`Diminuir quantidade de ${label}`}
+        onClick={() => (removesOnDecrease ? onRemove() : onChange(value - 1))}
+        disabled={disabled || (value <= min && !removesOnDecrease)}
+        aria-label={
+          removesOnDecrease ? `Remover ${label} do carrinho` : `Diminuir quantidade de ${label}`
+        }
         sx={stepButton}
       >
         <span aria-hidden="true">−</span>
