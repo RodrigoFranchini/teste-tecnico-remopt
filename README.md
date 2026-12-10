@@ -173,6 +173,9 @@ pedidos no mesmo formato da resposta de `POST /orders`.
   Postgres), para valer para qualquer cliente e ser coberto pelos testes. Ignorar acentos
   importa em português ("pao" precisa achar "Pão de forma"). `%` e `_` digitados são
   escapados para não funcionarem como curinga.
+  Na tela, a busca só dispara 300 ms depois que a pessoa para de digitar, respostas
+  atrasadas de buscas antigas são descartadas, e o carrinho só é sincronizado com a lista
+  completa (uma lista filtrada faria o carrinho remover os itens que ficaram de fora).
 
 ## Uso de IA
 
