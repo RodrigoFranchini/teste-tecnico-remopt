@@ -31,6 +31,7 @@ export function PriceTag({ cents, size = "md" }: PriceTagProps) {
       component="span"
       sx={{
         ...displayText,
+        position: "relative",
         display: "inline-flex",
         alignItems: "flex-start",
         boxSizing: "border-box",

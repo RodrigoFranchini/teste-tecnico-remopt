@@ -54,10 +54,11 @@ export const displayText = {
 /** Visually hidden but read by screen readers. */
 export const visuallyHidden = {
   position: "absolute",
-  width: 1,
-  height: 1,
+  // Strings on purpose: in `sx`, numbers <= 1 mean percentages.
+  width: "1px",
+  height: "1px",
   padding: 0,
-  margin: -1,
+  margin: "-1px",
   overflow: "hidden",
   clip: "rect(0 0 0 0)",
   whiteSpace: "nowrap",
