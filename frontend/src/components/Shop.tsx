@@ -8,8 +8,11 @@ import { selectCartHydrated, syncWithProducts } from "@/store/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectStockVersion } from "@/store/uiSlice";
 import { ErrorNotice, LoadError } from "./ErrorNotice";
+import { CartPanel } from "./CartPanel";
+import { OrderPlacedSnackbar } from "./OrderPlacedSnackbar";
 import { PageHeader } from "./PageHeader";
 import { ProductList, ProductListSkeleton } from "./ProductList";
+import { useCheckout } from "./useCheckout";
 
 function productsMeta(products: Product[] | null): string | undefined {
   if (!products) {
@@ -21,7 +24,10 @@ function productsMeta(products: Product[] | null): string | undefined {
   return missing > 0 ? `${count} · ${missing} em falta` : count;
 }
 
-/** Home screen: the product list. The cart and checkout live in `CartDrawer`. */
+/**
+ * Home screen: the product list and, on desktop, the cart as a fixed column.
+ * On mobile the cart is the drawer opened from the header (`CartDrawer`).
+ */
 export function Shop() {
   const dispatch = useAppDispatch();
   const cartHydrated = useAppSelector(selectCartHydrated);
@@ -29,6 +35,7 @@ export function Shop() {
 
   const [products, setProducts] = useState<Product[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const checkout = useCheckout();
 
   const loadProducts = useCallback(
     () =>
@@ -60,10 +67,44 @@ export function Shop() {
   }
 
   return (
-    <Box component="section" aria-labelledby="products-title">
-      <PageHeader id="products-title" title="Produtos" meta={productsMeta(products)} />
-      <ProductsContent products={products} error={loadError} onRetry={handleRetry} />
-    </Box>
+    <>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          gap: 4,
+          alignItems: "start",
+          "@media (min-width: 900px)": {
+            gridTemplateColumns: "minmax(0, 1fr) 320px",
+          },
+        }}
+      >
+        <Box component="section" aria-labelledby="products-title">
+          <PageHeader id="products-title" title="Produtos" meta={productsMeta(products)} />
+          <ProductsContent products={products} error={loadError} onRetry={handleRetry} />
+        </Box>
+        <Box
+          sx={{
+            display: "none",
+            "@media (min-width: 900px)": { display: "block", position: "sticky", top: 24 },
+          }}
+        >
+          <CartPanel
+            variant="sidebar"
+            submitting={checkout.submitting}
+            error={checkout.error}
+            onCheckout={checkout.checkout}
+            onDismissError={checkout.dismissError}
+          />
+        </Box>
+      </Box>
+
+      <OrderPlacedSnackbar
+        order={checkout.placedOrder}
+        open={checkout.successOpen}
+        onClose={checkout.closeSuccess}
+      />
+    </>
   );
 }
 

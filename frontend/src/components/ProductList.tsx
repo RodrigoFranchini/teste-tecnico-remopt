@@ -10,7 +10,8 @@ const SKELETON_COUNT = 8;
 
 /**
  * Responsive grid driven by the width of the products column (container
- * queries): 1 to 4 columns depending on the space available.
+ * queries), so it adapts both to the viewport and to the cart column beside
+ * it: 1 to 4 columns depending on the space available.
  * The column gap is twice the shelf bleed, so shelf segments join per row.
  */
 function ProductGrid({ children, label }: { children: ReactNode; label: string }) {

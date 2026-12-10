@@ -77,6 +77,7 @@ export function CartItemRow({ item, disabled = false }: CartItemRowProps) {
             onChange={(quantity) =>
               dispatch(setQuantity({ productId: item.productId, quantity }))
             }
+            onRemove={() => dispatch(removeItem(item.productId))}
             disabled={disabled}
             label={item.name}
             height={30}
