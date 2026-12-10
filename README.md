@@ -81,16 +81,23 @@ Verifica se a API está no ar. Resposta `200`: `{ "status": "ok" }`.
 
 ### `GET /products`
 
-Lista os produtos em ordem de nome.
+Lista os produtos em ordem de nome. `imageUrl` é o caminho da foto relativo à API
+(ou `null` quando o produto não tem foto).
 
 Resposta `200`:
 
 ```json
 [
-  { "id": 1, "name": "Arroz 5kg", "priceCents": 2990, "stock": 15 },
-  { "id": 2, "name": "Azeite 500ml", "priceCents": 3450, "stock": 0 }
+  { "id": 1, "name": "Arroz 5kg", "priceCents": 2990, "stock": 15, "imageUrl": "/images/products/arroz.jpg" },
+  { "id": 2, "name": "Azeite 500ml", "priceCents": 3450, "stock": 0, "imageUrl": "/images/products/azeite.jpg" }
 ]
 ```
+
+### `GET /images/products/{arquivo}`
+
+Serve as fotos dos produtos (arquivos estáticos de `backend/public/images`). Ex.:
+`http://localhost:4000/images/products/arroz.jpg`. Créditos em
+`backend/public/images/products/CREDITS.md`.
 
 ### `POST /orders`
 

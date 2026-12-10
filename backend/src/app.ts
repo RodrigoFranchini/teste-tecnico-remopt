@@ -1,3 +1,4 @@
+import path from 'node:path';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import { errorHandler, notFoundHandler } from './errors/errorHandler';
@@ -10,6 +11,8 @@ export function createApp(): Express {
   app.disable('x-powered-by');
   app.use(cors());
   app.use(express.json());
+  // Fotos dos produtos: backend/public/images (funciona a partir de src/ e de dist/).
+  app.use('/images', express.static(path.join(__dirname, '..', 'public', 'images'), { maxAge: '7d' }));
   app.use(router);
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -5,6 +5,8 @@ export type ProductResponse = {
   name: string;
   priceCents: number;
   stock: number;
+  /** Caminho da foto relativo à API (ex.: /images/products/arroz.jpg), ou null. */
+  imageUrl: string | null;
 };
 
 function toProductResponse(product: Product): ProductResponse {
@@ -13,6 +15,7 @@ function toProductResponse(product: Product): ProductResponse {
     name: product.name,
     priceCents: product.priceCents,
     stock: product.stock,
+    imageUrl: product.imageUrl ?? null,
   };
 }
 
