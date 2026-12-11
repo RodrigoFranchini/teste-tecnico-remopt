@@ -263,15 +263,56 @@ Em ordem de prioridade:
 
 ## Uso de IA
 
-Este projeto foi desenvolvido com auxílio do Claude Code, atuando como orquestrador de
-subagentes (um para o backend e outro para o frontend, cada um na sua branch).
+O projeto foi desenvolvido com o **Claude Code** (agente de programação da Anthropic)
+como par de trabalho. A divisão de papéis foi clara: escopo, decisões de produto e de
+design ficaram comigo; a IA executou, propôs alternativas e verificou o próprio trabalho.
+Nada entrou na `main` sem revisão.
 
-- **Onde**: estrutura inicial do backend e do frontend, configuração do Docker, testes
-  (backend e frontend), rascunho deste README, propostas de design (simuladas e ajustadas
-  em várias rodadas antes do código), busca das fotos, busca por nome e tela de admin.
-- **Como foi conferido**: leitura do código gerado, execução da suíte de testes via Docker,
-  subida completa com `docker compose up --build` e teste manual do fluxo na tela (compra
-  com sucesso, compra sem estoque, histórico, busca, cadastro e edição com foto, desktop e
-  mobile). As regras críticas (transação, lock, centavos, validação das fotos) foram
-  revisadas linha a linha. Testes do frontend, como o do carrinho depois de recarregar,
-  foram conferidos quebrando o código de propósito para ver o teste falhar.
+### Organização do trabalho
+
+- **Regras antes do código (`CLAUDE.md`)**: a primeira tarefa foi escrever as regras do
+  projeto: stack, layout, dinheiro em centavos, compra tudo ou nada, testes obrigatórios e
+  convenções de Git. O agente seguiu esse arquivo em todas as etapas, e ele continua
+  servindo de guia para quem chegar ao projeto, pessoa ou agente.
+- **Orquestração de subagentes**: na construção do sistema mínimo, o Claude Code atuou
+  como orquestrador: um subagente para o backend e outro para o frontend, trabalhando em
+  paralelo, cada um em uma cópia isolada do repositório (git worktree) e na sua branch.
+  O orquestrador revisou o trabalho de cada um antes do merge.
+- **Uma branch por fluxo e commits pequenos**: cada fluxo (backend, Docker, busca, admin,
+  testes do frontend...) teve sua branch, mergeada com `--no-ff` depois de revisada, e os
+  commits seguem Conventional Commits em português, com uma intenção por commit. Por
+  regra do `CLAUDE.md`, nenhum commit traz a IA como coautora.
+- **Plano visível e decisões com quem decide**: cada pedido virou uma lista de passos
+  acompanhada durante a execução. Quando havia uma escolha de produto (como enviar a foto
+  no cadastro, visibilidade do repositório no GitHub), o agente parou e perguntou, com as
+  opções e uma recomendação, em vez de decidir sozinho.
+
+### Skills e ferramentas
+
+- **Skill `frontend-design`**: usada no redesign da tela. Ela conduz um processo de
+  design antes do código: o agente propôs cinco direções de tema, eu escolhi "Etiqueta"
+  (a etiqueta de preço de gôndola de mercado), e a paleta e a tipografia foram definidas
+  como tokens antes de qualquer componente. A tela foi simulada e ajustada em várias
+  rodadas (fundo, fidelidade da etiqueta, posição do preço no card, tamanhos fixos) antes
+  da implementação, com a diretriz explícita de evitar o visual genérico de IA.
+- **Navegador embutido do Claude Code**: usado para conferir cada fluxo na tela real, em
+  desktop (1280 px) e mobile (375 px): compra, falta de estoque, busca, cadastro com foto
+  e erros por campo. Também serviu para escolher as fotos no Unsplash (licença gratuita,
+  créditos em `backend/public/images/products/CREDITS.md`).
+- **Docker como único ambiente**: testes e verificações rodaram nos containers
+  (`--profile test`), do mesmo jeito que rodam para quem clonar o projeto.
+
+### Como o resultado foi verificado
+
+- **Testes automatizados**: integração no backend contra um Postgres real (sem mock do
+  banco), incluindo duas compras simultâneas do último item, e testes do frontend para o
+  carrinho, a persistência após recarregar e os preços.
+- **Testes que falham quando devem**: parte dos testes do frontend (carrinho após
+  recarregar, "−" que remove o item) foi conferida quebrando o código de propósito e
+  vendo o teste falhar, para não ter teste que passa sempre.
+- **Revisão das regras críticas linha a linha**: transação, `SELECT ... FOR UPDATE`,
+  centavos inteiros e validação das fotos pelo conteúdo do arquivo.
+- **Checklist antes de cada merge**: testes, lint, build e `docker compose up --build`
+  com a tela respondendo.
+- **Antes de publicar**: varredura do histórico em busca de chaves, `.env`, dependências
+  ou arquivos enviados que não deveriam ir para o GitHub.
