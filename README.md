@@ -2,7 +2,8 @@
 
 Um pequeno mercado online: a pessoa vê os produtos disponíveis, monta um carrinho e
 finaliza a compra. A compra é registrada no banco e o estoque de cada produto diminui,
-com a regra de **tudo ou nada**.
+com a regra de **tudo ou nada**. Também tem busca por nome, histórico de compras e uma
+tela de admin para cadastrar e editar produtos (com foto).
 
 | Camada   | Tecnologia                                                       |
 | -------- | ---------------------------------------------------------------- |
@@ -250,10 +251,12 @@ pedidos no mesmo formato da resposta de `POST /orders`.
 Este projeto foi desenvolvido com auxílio do Claude Code, atuando como orquestrador de
 subagentes (um para o backend e outro para o frontend, cada um na sua branch).
 
-- **Onde**: estrutura inicial do backend e do frontend, configuração do Docker, testes,
-  rascunho deste README, propostas de design (simuladas e ajustadas em várias rodadas
-  antes do código) e busca das fotos.
+- **Onde**: estrutura inicial do backend e do frontend, configuração do Docker, testes
+  (backend e frontend), rascunho deste README, propostas de design (simuladas e ajustadas
+  em várias rodadas antes do código), busca das fotos, busca por nome e tela de admin.
 - **Como foi conferido**: leitura do código gerado, execução da suíte de testes via Docker,
   subida completa com `docker compose up --build` e teste manual do fluxo na tela (compra
-  com sucesso, compra sem estoque, histórico). As regras críticas (transação, lock,
-  centavos) foram revisadas linha a linha.
+  com sucesso, compra sem estoque, histórico, busca, cadastro e edição com foto, desktop e
+  mobile). As regras críticas (transação, lock, centavos, validação das fotos) foram
+  revisadas linha a linha, e os testes principais foram conferidos quebrando o código de
+  propósito para ver o teste falhar.
