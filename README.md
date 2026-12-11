@@ -246,6 +246,21 @@ pedidos no mesmo formato da resposta de `POST /orders`.
   com mais pessoas editando, o certo seria uma trava otimista (coluna de versão) ou
   enviar ajustes ("+10") em vez do total.
 
+## O que ficou de fora
+
+Em ordem de prioridade:
+
+- **Crítico: proteger a área de admin.** Hoje a tela `/admin` e as rotas que alteram
+  produtos (`POST /products`, `PUT /products/:id` e `PUT /products/:id/image`) estão
+  abertas: qualquer pessoa que acesse a loja pode cadastrar produtos ou mudar preço e
+  estoque. O próximo passo é exigir login com perfil de administrador nessas rotas (no
+  backend, onde a proteção vale de verdade, e não só escondendo a tela) e separar a área
+  de admin da parte de compra, que continua aberta a qualquer pessoa.
+- **Médio: paginação da lista de produtos.** A loja mostra todos os produtos de uma vez.
+  Com um catálogo maior, a lista fica longa e, para buscar por nome, é preciso voltar ao
+  topo da página. Paginar a lista (com `limit` e `offset` na API) melhora a exibição. Não
+  muda o que o sistema faz (compra, estoque e busca já funcionam); afeta só a experiência.
+
 ## Uso de IA
 
 Este projeto foi desenvolvido com auxílio do Claude Code, atuando como orquestrador de
@@ -258,5 +273,5 @@ subagentes (um para o backend e outro para o frontend, cada um na sua branch).
   subida completa com `docker compose up --build` e teste manual do fluxo na tela (compra
   com sucesso, compra sem estoque, histórico, busca, cadastro e edição com foto, desktop e
   mobile). As regras críticas (transação, lock, centavos, validação das fotos) foram
-  revisadas linha a linha, e os testes principais foram conferidos quebrando o código de
-  propósito para ver o teste falhar.
+  revisadas linha a linha. Testes do frontend, como o do carrinho depois de recarregar,
+  foram conferidos quebrando o código de propósito para ver o teste falhar.
