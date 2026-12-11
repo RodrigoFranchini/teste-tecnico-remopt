@@ -1,4 +1,4 @@
-![Mercado Online: cards de produtos numa prateleira, com etiquetas de preço amarelas e um produto esgotado](docs/cover.jpg)
+![Mercado Online: quatro cards de produtos numa prateleira, com etiquetas de preço amarelas e um produto esgotado](docs/cover.jpg)
 
 # Mercado Online — Teste técnico Remopt
 
