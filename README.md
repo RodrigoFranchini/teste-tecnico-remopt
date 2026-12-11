@@ -104,6 +104,41 @@ Serve as fotos dos produtos (arquivos estáticos de `backend/public/images`). Ex
 `http://localhost:4000/images/products/arroz.jpg`. Créditos em
 `backend/public/images/products/CREDITS.md`.
 
+### `POST /products`
+
+Cadastra um produto (usado pela tela de admin). Nome único (sem diferenciar maiúsculas);
+espaços sobrando no nome são removidos. O produto nasce sem foto.
+
+Corpo:
+
+```json
+{ "name": "Arroz 5kg", "priceCents": 2990, "stock": 15 }
+```
+
+Resposta `201`: o produto criado, no formato de `GET /products`.
+
+### `PUT /products/:id`
+
+Substitui nome, preço e estoque de um produto (mesmo corpo de `POST /products`; todos os
+campos obrigatórios). A foto não muda. Resposta `200`: o produto atualizado.
+
+### `PUT /products/:id/image`
+
+Troca a foto do produto. Corpo `multipart/form-data` com o arquivo no campo `image`
+(JPG, PNG ou WebP, até 2 MB; o formato é conferido pelo conteúdo do arquivo, não pelo
+nome). A foto fica em `GET /uploads/products/{arquivo}` e a anterior, se tiver sido
+enviada pela API, é apagada. Resposta `200`: o produto com o novo `imageUrl`.
+
+Erros das rotas de cadastro e edição:
+
+| Status | `code`               | Quando                                                                       |
+| ------ | -------------------- | ---------------------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`   | nome vazio ou com mais de 120 caracteres; preço não inteiro, menor que 1 ou acima de 99.999.999; estoque não inteiro, negativo ou acima de 1.000.000; `:id` inválido; foto ausente, acima de 2 MB ou em outro formato (`details.field` diz qual campo) |
+| 404    | `PRODUCT_NOT_FOUND`  | o produto do `:id` não existe                                                |
+| 409    | `PRODUCT_NAME_TAKEN` | já existe outro produto com esse nome                                        |
+
+Em qualquer erro, nada é alterado.
+
 ### `POST /orders`
 
 Finaliza uma compra. O corpo traz apenas produtos e quantidades; preço e total são
