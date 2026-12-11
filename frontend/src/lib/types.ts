@@ -33,9 +33,17 @@ export interface CreateOrderInput {
   items: Array<{ productId: number; quantity: number }>;
 }
 
+/** Body of `POST /products` and `PUT /products/:id` (admin). */
+export interface ProductInput {
+  name: string;
+  priceCents: number;
+  stock: number;
+}
+
 export type ApiErrorCode =
   | "VALIDATION_ERROR"
   | "PRODUCT_NOT_FOUND"
+  | "PRODUCT_NAME_TAKEN"
   | "INSUFFICIENT_STOCK"
   | "NETWORK_ERROR"
   | (string & {});
