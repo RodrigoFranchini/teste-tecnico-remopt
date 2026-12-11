@@ -23,14 +23,17 @@ o teste técnico de estágio da Remopt.
 │   │   ├── routes/         # definição das rotas HTTP
 │   │   ├── services/       # regras de negócio (ex.: criação de pedido em transação)
 │   │   ├── validation/     # validação do corpo das requisições
+│   │   ├── uploads/        # recebimento e gravação das fotos enviadas pela tela de admin
 │   │   └── errors/         # erros de domínio e middleware de erro
+│   ├── public/images/      # fotos dos produtos de exemplo (servidas em /images)
 │   └── tests/              # testes de integração (Jest + Supertest) contra Postgres real
 └── frontend/               # Tela: Next.js (App Router) + React + TypeScript + MUI + Redux Toolkit
     └── src/
-        ├── app/            # páginas: / (produtos + carrinho) e /orders (histórico)
+        ├── app/            # páginas: / (produtos + carrinho), /orders (histórico) e /admin
         ├── components/     # componentes de UI
-        ├── store/          # Redux Toolkit (slice do carrinho)
-        └── lib/            # cliente da API e formatação de dinheiro
+        ├── store/          # Redux Toolkit (carrinho, salvo no localStorage, e interface)
+        └── lib/            # cliente da API, dinheiro em centavos e tema visual
+                            # testes do frontend (Vitest) ficam ao lado do código: *.test.ts(x)
 ```
 
 ## Como trabalhar no diretório
@@ -48,6 +51,8 @@ o teste técnico de estágio da Remopt.
   produtos (em ordem de id, para evitar deadlock) e `CHECK (stock >= 0)` no banco.
 - Tabelas são criadas por migrações (Umzug) na subida do backend; o seed só insere
   produtos se a tabela estiver vazia.
+- Fotos enviadas pela tela de admin ficam no volume `uploads-data` (fora do Git); as
+  fotos dos produtos de exemplo ficam em `backend/public/images`.
 - Mudou um contrato da API? Atualize a seção "Rotas da API" do README no mesmo fluxo.
 - Mensagens de erro e textos de tela em português; código (nomes de variáveis, funções,
   arquivos) em inglês.
