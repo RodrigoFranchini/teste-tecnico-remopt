@@ -24,7 +24,7 @@ Não é preciso rodar `npm install` nem criar o banco à mão.
 
 | Serviço  | Endereço                                   |
 | -------- | ------------------------------------------ |
-| Tela     | http://localhost:3000                      |
+| Tela     | http://localhost:3000 (loja) e http://localhost:3000/admin (cadastro de produtos) |
 | API      | http://localhost:4000 (ex.: `GET /products`) |
 | Postgres | `localhost:5433` (usuário/senha `market`/`market`, banco `market`) |
 
@@ -211,6 +211,18 @@ pedidos no mesmo formato da resposta de `POST /orders`.
   Na tela, a busca só dispara 300 ms depois que a pessoa para de digitar, respostas
   atrasadas de buscas antigas são descartadas, e o carrinho só é sincronizado com a lista
   completa (uma lista filtrada faria o carrinho remover os itens que ficaram de fora).
+- **Tela de admin (`/admin`) sem login**: lista os produtos e abre um formulário para
+  cadastrar ou editar nome, preço, estoque e foto. Autenticação ficou fora do escopo do
+  teste; em produção, as rotas de escrita de produtos precisariam dela.
+- **Fotos enviadas pela tela**: o backend confere o formato pelos primeiros bytes do
+  arquivo (nome e `Content-Type` vêm do cliente e podem mentir), aceita até 2 MB e grava
+  com um nome aleatório num volume do Docker (`uploads-data`), então as fotos sobrevivem a
+  rebuilds e podem ficar em cache. Ao trocar a foto, a anterior é apagada; as fotos de
+  exemplo (`/images`) nunca são.
+- **Edição define o estoque absoluto**: se uma compra acontecer entre abrir o formulário
+  e salvar, o valor salvo vale e a baixa da compra se perde. Para um admin só é aceitável;
+  com mais pessoas editando, o certo seria uma trava otimista (coluna de versão) ou
+  enviar ajustes ("+10") em vez do total.
 
 ## Uso de IA
 

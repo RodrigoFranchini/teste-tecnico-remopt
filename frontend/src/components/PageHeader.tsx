@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { displayText, tokens } from "@/lib/theme";
 
@@ -7,9 +8,11 @@ interface PageHeaderProps {
   id?: string;
   /** Short muted line shown to the right of the title, e.g. counts. */
   meta?: string;
+  /** Control shown at the end of the row, e.g. a "new item" button. */
+  action?: ReactNode;
 }
 
-export function PageHeader({ title, id, meta }: PageHeaderProps) {
+export function PageHeader({ title, id, meta, action }: PageHeaderProps) {
   return (
     <Box
       sx={{
@@ -37,6 +40,7 @@ export function PageHeader({ title, id, meta }: PageHeaderProps) {
           {meta}
         </Box>
       )}
+      {action && <Box sx={{ ml: "auto", alignSelf: "center" }}>{action}</Box>}
     </Box>
   );
 }
