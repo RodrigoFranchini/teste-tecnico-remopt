@@ -20,6 +20,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/public ./public
+# Pasta das fotos enviadas (volume no compose); precisa ser do usuário node.
+RUN mkdir -p uploads/products && chown -R node:node uploads
 USER node
 EXPOSE 4000
 CMD ["node", "dist/server.js"]

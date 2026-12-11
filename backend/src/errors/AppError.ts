@@ -26,6 +26,12 @@ export class ProductNotFoundError extends AppError {
   }
 }
 
+export class ProductNameTakenError extends AppError {
+  constructor(name: string) {
+    super(409, 'PRODUCT_NAME_TAKEN', `Já existe um produto chamado "${name}"`, { field: 'name' });
+  }
+}
+
 export type StockShortage = {
   productId: number;
   name: string;

@@ -6,6 +6,7 @@ import * as createOrders from './migrations/002-create-orders';
 import * as createOrderItems from './migrations/003-create-order-items';
 import * as addProductImageUrl from './migrations/004-add-product-image-url';
 import * as enableUnaccent from './migrations/005-enable-unaccent';
+import * as uniqueProductName from './migrations/006-unique-product-name';
 
 export type Migration = MigrationFn<QueryInterface>;
 
@@ -16,6 +17,7 @@ const migrations = [
   { name: '003-create-order-items', ...createOrderItems },
   { name: '004-add-product-image-url', ...addProductImageUrl },
   { name: '005-enable-unaccent', ...enableUnaccent },
+  { name: '006-unique-product-name', ...uniqueProductName },
 ];
 
 export const migrator = new Umzug({

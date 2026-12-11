@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 function readString(name: string, fallback: string): string {
   const value = process.env[name];
   return value === undefined || value === '' ? fallback : value;
@@ -25,4 +27,6 @@ export const config = {
     user: readString('DB_USER', 'market'),
     password: readString('DB_PASSWORD', 'market'),
   },
+  // Fotos enviadas pela tela de admin. Padrão: backend/uploads (vale para src/ e dist/).
+  uploadDir: readString('UPLOAD_DIR', path.join(__dirname, '..', '..', 'uploads')),
 };
