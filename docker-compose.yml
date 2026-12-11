@@ -27,6 +27,10 @@ services:
       DB_NAME: market
       DB_USER: market
       DB_PASSWORD: market
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      # Fotos enviadas pela tela de admin sobrevivem a rebuilds do container.
+      - uploads-data:/app/uploads
     ports:
       - "4000:4000"
     depends_on:
@@ -71,3 +75,4 @@ services:
 
 volumes:
   db-data:
+  uploads-data:
