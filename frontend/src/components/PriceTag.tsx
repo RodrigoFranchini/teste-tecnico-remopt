@@ -4,7 +4,7 @@ import { displayText, tokens, visuallyHidden } from "@/lib/theme";
 
 export type PriceTagSize = "md" | "lg";
 
-/** Outer height of each tag size; the "EM FALTA" tag reuses it. */
+/** Outer height of each tag size; the "ESGOTADO" tag reuses it. */
 export const PRICE_TAG_HEIGHT: Record<PriceTagSize, number> = { md: 33, lg: 39 };
 
 const SIZES: Record<PriceTagSize, { reais: number; cents: number; currency: number }> = {

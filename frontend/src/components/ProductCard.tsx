@@ -209,7 +209,7 @@ export function ProductCard({ product }: ProductCardProps) {
               letterSpacing: "0.02em",
             }}
           >
-            EM FALTA
+            ESGOTADO
           </Box>
         ) : (
           <PriceTag cents={product.priceCents} size="md" />

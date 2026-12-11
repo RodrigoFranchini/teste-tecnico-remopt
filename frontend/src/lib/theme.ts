@@ -21,7 +21,7 @@ export const tokens = {
     /** Errors and out-of-stock only. */
     danger: "#C92A1E",
     disabled: "#9A9EA5",
-    /** Border of the white "EM FALTA" tag. */
+    /** Border of the white "ESGOTADO" tag. */
     tagMutedBorder: "#C9CDD2",
     /** Dashed border of non-interactive action placeholders. */
     dashed: "#CDD1D6",
