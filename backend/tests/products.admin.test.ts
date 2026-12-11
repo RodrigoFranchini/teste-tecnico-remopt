@@ -91,6 +91,7 @@ describe('POST /products', () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('PRODUCT_NAME_TAKEN');
+    expect(res.body.error.message).toBe('Já existe um produto chamado "Arroz 5kg"');
     expect(await Product.count()).toBe(1);
   });
 });
@@ -126,6 +127,7 @@ describe('PUT /products/:id', () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('PRODUCT_NAME_TAKEN');
+    expect(res.body.error.message).toBe('Já existe um produto chamado "Café 500g"');
     expect((await Product.findByPk(1))?.name).toBe('Arroz 5kg');
   });
 
