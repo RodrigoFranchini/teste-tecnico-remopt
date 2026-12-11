@@ -30,7 +30,7 @@ function productsMeta(products: Product[] | null, search: string): string | unde
   }
   const missing = products.filter((product) => product.stock <= 0).length;
   const count = `${total} ${total === 1 ? "produto" : "produtos"}`;
-  return missing > 0 ? `${count} · ${missing} em falta` : count;
+  return missing > 0 ? `${count} · ${missing} ${missing === 1 ? "esgotado" : "esgotados"}` : count;
 }
 
 /**

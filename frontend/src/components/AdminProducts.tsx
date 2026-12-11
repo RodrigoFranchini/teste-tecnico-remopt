@@ -22,7 +22,7 @@ const NARROW = "@media (max-width: 599.95px)";
 
 function stockLabel(stock: number): string {
   return stock === 0
-    ? "Em falta"
+    ? "Esgotado"
     : `${stock.toLocaleString("pt-BR")} em estoque`;
 }
 
@@ -256,7 +256,7 @@ function ProductTable({ products, onEdit }: ProductTableProps) {
               }}
             >
               {product.stock === 0
-                ? "Em falta"
+                ? "Esgotado"
                 : product.stock.toLocaleString("pt-BR")}
             </Box>
             <Box
