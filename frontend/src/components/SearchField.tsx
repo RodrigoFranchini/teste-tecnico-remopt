@@ -41,7 +41,7 @@ export function SearchField({ value, onChange }: SearchFieldProps) {
           }
         }}
         aria-label="Buscar produto pelo nome"
-        placeholder="Buscar produto, como arroz ou café"
+        placeholder="Buscar produto pelo nome"
         maxLength={100}
         autoComplete="off"
         spellCheck={false}
