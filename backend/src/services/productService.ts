@@ -1,5 +1,16 @@
-import { Op, col, fn, where, type WhereOptions } from 'sequelize';
+import { Op, UniqueConstraintError, col, fn, where, type WhereOptions } from 'sequelize';
+import {
+  ProductNameTakenError,
+  ProductNotFoundError,
+  ValidationError,
+} from '../errors/AppError';
 import { Product } from '../models';
+import {
+  detectImageType,
+  removeUploadedImage,
+  saveProductImage,
+} from '../uploads/productImages';
+import type { ProductInput } from '../validation/productValidation';
 
 export type ProductResponse = {
   id: number;
@@ -39,4 +50,65 @@ export async function listProducts(search?: string): Promise<ProductResponse[]> 
     order: [['name', 'ASC'], ['id', 'ASC']],
   });
   return products.map(toProductResponse);
+}
+
+/** O índice único do banco (lower(name)) recusou o nome: vira um 409 legível. */
+function nameTakenOr(err: unknown, name: string): unknown {
+  return err instanceof UniqueConstraintError ? new ProductNameTakenError(name) : err;
+}
+
+async function findProductOrFail(id: number): Promise<Product> {
+  const product = await Product.findByPk(id);
+  if (!product) throw new ProductNotFoundError([id]);
+  return product;
+}
+
+/** Cadastra um produto (ainda sem foto). */
+export async function createProduct(input: ProductInput): Promise<ProductResponse> {
+  try {
+    return toProductResponse(await Product.create(input));
+  } catch (err) {
+    throw nameTakenOr(err, input.name);
+  }
+}
+
+/** Substitui nome, preço e estoque de um produto existente. */
+export async function updateProduct(id: number, input: ProductInput): Promise<ProductResponse> {
+  const product = await findProductOrFail(id);
+  try {
+    await product.update(input);
+  } catch (err) {
+    throw nameTakenOr(err, input.name);
+  }
+  return toProductResponse(product);
+}
+
+/** Troca a foto do produto: grava o arquivo novo e apaga o anterior, se tiver sido enviado. */
+export async function setProductImage(
+  id: number,
+  data: Buffer | undefined,
+): Promise<ProductResponse> {
+  if (!data) {
+    throw new ValidationError('Envie a foto no campo "image" (multipart/form-data)', {
+      field: 'image',
+    });
+  }
+  const type = detectImageType(data);
+  if (!type) {
+    throw new ValidationError('A foto deve ser um arquivo JPG, PNG ou WebP', { field: 'image' });
+  }
+
+  const product = await findProductOrFail(id);
+  const previousUrl = product.imageUrl;
+  const newUrl = await saveProductImage(data, type);
+  try {
+    await product.update({ imageUrl: newUrl });
+  } catch (err) {
+    await removeUploadedImage(newUrl);
+    throw err;
+  }
+
+  // A foto antiga já não é usada; se não der para apagar, só fica um arquivo sobrando.
+  await removeUploadedImage(previousUrl).catch((err: unknown) => console.error(err));
+  return toProductResponse(product);
 }
