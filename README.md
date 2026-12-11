@@ -62,7 +62,28 @@ Cenários cobertos:
 - compras com dados inválidos: carrinho vazio, quantidade zero/negativa/não inteira,
   produto inexistente e corpo mal formado;
 - duas compras simultâneas do último item: só uma passa e o estoque não fica negativo;
-- soma de valores sem erro de arredondamento (0,10 + 0,20 = 0,30).
+- soma de valores sem erro de arredondamento (0,10 + 0,20 = 0,30);
+- cadastro, edição e troca de foto de produtos, e busca por nome.
+
+### Frontend
+
+Testes com Vitest e Testing Library, em `frontend/src/**/*.test.ts(x)`. Não precisam do
+banco nem da API.
+
+```bash
+docker compose --profile test run --rm frontend-test
+```
+
+Ou localmente: `cd frontend && npm install && npm test`.
+
+Cenários cobertos:
+
+- carrinho mantido depois de recarregar a página (e carrinho salvo corrompido é ignorado);
+- regras do carrinho: soma quantidades, nunca passa do estoque, sincroniza preço e estoque
+  com a lista de produtos e remove itens esgotados;
+- total em centavos inteiros, sem erro de arredondamento;
+- preço digitado em reais ("12,90", "1.234,50") convertido para centavos, e formatação em R$;
+- no carrinho, "−" com quantidade 1 remove o item.
 
 ## Rotas da API
 

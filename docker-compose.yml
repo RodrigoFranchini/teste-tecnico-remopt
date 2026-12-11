@@ -73,6 +73,15 @@ services:
         condition: service_healthy
     command: ["npm", "test"]
 
+  # Testes do frontend (Vitest), sem banco nem backend:
+  #   docker compose --profile test run --rm frontend-test
+  frontend-test:
+    profiles: ["test"]
+    build:
+      context: ./frontend
+      target: test
+    command: ["npm", "test"]
+
 volumes:
   db-data:
   uploads-data:

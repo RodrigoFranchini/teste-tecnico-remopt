@@ -6,6 +6,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
+# Tests: docker compose --profile test run --rm frontend-test
+FROM deps AS test
+COPY . .
+CMD ["npm", "test"]
+
 # 2) Build (NEXT_PUBLIC_* variables are inlined into the browser bundle here)
 FROM node:22-alpine AS build
 WORKDIR /app
