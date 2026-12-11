@@ -70,7 +70,14 @@ o teste técnico de estágio da Remopt.
   ```bash
   cd backend && npm test
   ```
-- Frontend: `cd frontend && npm run lint && npm run build` precisa passar.
+- Frontend: testes com Vitest + Testing Library, ao lado do código (`*.test.ts(x)` em
+  `frontend/src/`), sem chamar a API: carrinho, persistência no `localStorage`, preços e
+  componentes do carrinho. Rodar via Docker:
+  ```bash
+  docker compose --profile test run --rm frontend-test
+  ```
+  ou localmente com `cd frontend && npm test`. `npm run lint && npm run build` também
+  precisa passar.
 - Nenhum fluxo é considerado pronto, nem mergeado, com teste falhando.
 
 ## Commits
