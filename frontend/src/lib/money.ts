@@ -37,3 +37,24 @@ export function formatAmount(amountCents: number): string {
 export function formatCents(amountCents: number): string {
   return `R$ ${formatAmount(amountCents)}`;
 }
+
+/** Largest price the API accepts: R$ 999.999,99. */
+export const MAX_PRICE_CENTS = 99_999_999;
+
+/**
+ * Reads a price typed in reais ("12,90", "12.90", "1.234,50", "R$ 12") as integer
+ * cents, or null when it is not a valid amount. String math only, never floats.
+ */
+export function parseReaisToCents(text: string): number | null {
+  let normalized = text.replace(/R\$/i, "").replace(/\s/g, "");
+  if (normalized.includes(",")) {
+    // pt-BR: dots are thousands separators and the comma is the decimal mark.
+    normalized = normalized.replace(/\./g, "").replace(",", ".");
+  }
+  const match = /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(normalized);
+  if (!match) {
+    return null;
+  }
+  const [, reais, cents = ""] = match;
+  return Number(reais) * 100 + Number(cents.padEnd(2, "0"));
+}
