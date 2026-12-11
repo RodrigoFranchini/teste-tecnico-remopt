@@ -52,9 +52,16 @@ export async function listProducts(search?: string): Promise<ProductResponse[]> 
   return products.map(toProductResponse);
 }
 
-/** O índice único do banco (lower(name)) recusou o nome: vira um 409 legível. */
-function nameTakenOr(err: unknown, name: string): unknown {
-  return err instanceof UniqueConstraintError ? new ProductNameTakenError(name) : err;
+/**
+ * O índice único do banco (lower(name)) recusou o nome: vira um 409 que cita o produto
+ * que já existe, com a grafia dele ("Café 500g", não o "café 500G" digitado).
+ */
+async function nameTakenOr(err: unknown, name: string): Promise<unknown> {
+  if (!(err instanceof UniqueConstraintError)) return err;
+  const existing = await Product.findOne({
+    where: where(fn('lower', col('name')), fn('lower', name)),
+  });
+  return new ProductNameTakenError(existing?.name ?? name);
 }
 
 async function findProductOrFail(id: number): Promise<Product> {
@@ -68,7 +75,7 @@ export async function createProduct(input: ProductInput): Promise<ProductRespons
   try {
     return toProductResponse(await Product.create(input));
   } catch (err) {
-    throw nameTakenOr(err, input.name);
+    throw await nameTakenOr(err, input.name);
   }
 }
 
@@ -78,7 +85,7 @@ export async function updateProduct(id: number, input: ProductInput): Promise<Pr
   try {
     await product.update(input);
   } catch (err) {
-    throw nameTakenOr(err, input.name);
+    throw await nameTakenOr(err, input.name);
   }
   return toProductResponse(product);
 }
