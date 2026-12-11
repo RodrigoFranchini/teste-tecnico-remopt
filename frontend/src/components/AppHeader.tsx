@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
+import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import { displayText, tokens } from "@/lib/theme";
 import { selectCartCount } from "@/store/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -12,7 +13,11 @@ import { openCart, selectCartOpen } from "@/store/uiSlice";
 const NAV_LINKS = [
   { href: "/", label: "Produtos" },
   { href: "/orders", label: "Histórico" },
+  { href: "/admin", label: "Admin" },
 ];
+
+/** Below this width the cart button trades its label for an icon, so the nav fits. */
+const COMPACT = "@media (max-width: 419.95px)";
 
 const navLinkSx = {
   display: "inline-flex",
@@ -105,7 +110,13 @@ export function AppHeader() {
               "@media (min-width: 900px)": { display: "none" },
             }}
           >
-            Carrinho
+            <Box component="span" sx={{ [COMPACT]: { display: "none" } }}>
+              Carrinho
+            </Box>
+            <ShoppingCartOutlinedIcon
+              aria-hidden="true"
+              sx={{ display: "none", fontSize: 20, [COMPACT]: { display: "block" } }}
+            />
             <Box
               component="span"
               aria-hidden="true"
