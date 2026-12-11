@@ -11,6 +11,7 @@ o teste técnico de estágio da Remopt.
 ├── CLAUDE.md               # este arquivo
 ├── README.md               # como rodar, rotas da API, decisões
 ├── docker-compose.yml      # sobe db + backend + frontend (e testes via profile)
+├── docs/                 # imagens do README (capa)
 ├── db/
 │   └── init/               # scripts executados pelo Postgres na 1ª subida (cria o banco de testes)
 ├── backend/                # API: Node.js + TypeScript + Express + Sequelize (PostgreSQL)
