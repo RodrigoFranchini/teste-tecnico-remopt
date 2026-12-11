@@ -258,5 +258,5 @@ subagentes (um para o backend e outro para o frontend, cada um na sua branch).
   subida completa com `docker compose up --build` e teste manual do fluxo na tela (compra
   com sucesso, compra sem estoque, histórico, busca, cadastro e edição com foto, desktop e
   mobile). As regras críticas (transação, lock, centavos, validação das fotos) foram
-  revisadas linha a linha, e os testes principais foram conferidos quebrando o código de
-  propósito para ver o teste falhar.
+  revisadas linha a linha. Testes do frontend, como o do carrinho depois de recarregar,
+  foram conferidos quebrando o código de propósito para ver o teste falhar.
